@@ -27,14 +27,20 @@ endereco = st.text_input("Endereço da API", st.session_state["endereco_api"])
 st.session_state["endereco_api"] = endereco
 
 
-# funcao que conversa com a api. o tempo limite e grande de proposito:
-# o primeiro pedido carrega o modelo e pode passar de 40 segundos.
+# Dois tempos limite, pelo mesmo motivo da pagina de diagnostico. A consulta
+# de estado responde na hora; a geracao do resumo leva de 5 a 15 segundos,
+# mas na primeira execucao o modelo ainda precisa ser baixado da HuggingFace
+# (892 MB), e o limite antigo de 240 segundos podia cortar esse download.
+tempo_limite_de_consulta = 30
+tempo_limite_de_geracao = 1800
+
+
 def perguntar(caminho, metodo="GET", corpo=None):
     try:
         if metodo == "GET":
-            resposta = requests.get(endereco + caminho, timeout=240)
+            resposta = requests.get(endereco + caminho, timeout=tempo_limite_de_consulta)
         else:
-            resposta = requests.post(endereco + caminho, json=corpo, timeout=240)
+            resposta = requests.post(endereco + caminho, json=corpo, timeout=tempo_limite_de_geracao)
     except Exception:
         return None, "sem_api", "A API não respondeu. Confira se ela está ligada no endereço acima."
 
@@ -94,7 +100,7 @@ if situacao is None:
     st.error(detalhe)
     st.info(
         "Abra um segundo terminal no VS Code (botão + ao lado de powershell), ative o venv e rode: "
-        "py -m uvicorn deployment.api:app --reload . Depois volte aqui e recarregue a página."
+        "py -m uvicorn deployment.api:app . Depois volte aqui e recarregue a página."
     )
     st.stop()
 

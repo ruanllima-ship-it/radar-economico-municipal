@@ -2,7 +2,7 @@
 
 Projeto de Bloco: Inteligência Artificial Aplicada — Ciência de Dados
 Aluno: Ruan Luiz Fernandes da Silva Lima
-Versão: TP5 (revisão das versões entregues no TP2, TP3 e TP4)
+Versão final (Assessment) — consolida as versões entregues do TP2 ao TP5
 
 ## 1. Visão geral
 

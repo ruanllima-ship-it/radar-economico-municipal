@@ -4,6 +4,34 @@ Painel interativo em Streamlit e API em FastAPI que mostram o quanto a riqueza d
 
 As 27 capitais responderam por 28,3% do PIB nacional em 2023, contra 27,5% em 2022 e 36,1% em 2002. O número de municípios necessários para somar metade do PIB do país subiu de 53 em 2010 para 87 em 2021 e voltou a cair para 84 em 2023. O dado é público, mas fica preso em tabelas técnicas. O projeto entrega essa informação já calculada e comparada, por duas portas: uma tela para quem não é técnico e uma API para quem quer os números dentro do próprio sistema.
 
+## A aplicação funcionando
+
+### A página Diagnóstico com IA
+
+A análise aparece inteira antes de qualquer modelo ser carregado. O texto em verde é escrito pelo modelo local a partir dela, e a ficha técnica embaixo mostra quanto tempo levou e quantos pedaços foram gerados.
+
+![Página Diagnóstico com IA, mostrando os achados da análise e o diagnóstico de três parágrafos escrito pelo modelo local](docs/imagens/diagnostico.png)
+
+Repare no primeiro achado da aba: *"A administração pública responde por 83,5% da economia deste município. Isso é MAIS que a mediana nacional, que é de 26,8%."* A direção da comparação vai escrita por extenso de propósito — sem isso, o modelo invertia o sentido em municípios de baixa dependência.
+
+### A página Resumo com IA
+
+O resumo gerado pelo modelo aparece ao lado do resumo publicado pelo próprio IBGE, para comparação direta. A ficha técnica informa que o texto tinha 1.850 pedaços e que o modelo leu os primeiros 512, que é o limite dele.
+
+![Página Resumo com IA, com o resumo gerado pelo modelo ao lado do resumo publicado pelo IBGE](docs/imagens/resumo.png)
+
+### A página Notícias do IBGE
+
+Nuvem de palavras, as 15 palavras mais frequentes e o tamanho de cada matéria, a partir das 15 notícias coletadas com Selenium.
+
+![Página Notícias do IBGE, com nuvem de palavras, tabela das palavras mais frequentes e gráfico do tamanho das matérias](docs/imagens/noticias.png)
+
+### A documentação da API
+
+Gerada automaticamente pelo FastAPI em `/docs`, com as 12 rotas e os 25 Response Models.
+
+![Documentação interativa da API em /docs, listando as doze rotas](docs/imagens/api_docs.png)
+
 ## O painel: nove páginas com menu de navegação
 
 - **Visão geral:** indicadores do Brasil no ano escolhido, evolução da concentração e quantos municípios vivem de cada setor.
@@ -94,6 +122,16 @@ Pilar Social, com apoio de Governança. Atende principalmente aos ODS 8 (trabalh
 
 O indicador que carrega o argumento social é a razão de riqueza. Uiramutã (RR) tem 0,31 e Paulínia (SP) tem 10,83: são 35 vezes de distância entre dois municípios do mesmo país. O enquadramento completo, incluindo uma seção sobre o que o projeto **não** mede, está no [Project Charter](business_understanding/project_charter.md), seção 17.
 
+## Iniciativas que inspiraram este projeto
+
+Dois projetos brasileiros mostraram que dado público municipal vira ferramenta de gestão quando alguém o calcula, compara e explica.
+
+O **[Atlas do Desenvolvimento Humano no Brasil](http://www.atlasbrasil.org.br/)**, do PNUD com o IPEA e a Fundação João Pinheiro, reúne o IDHM e mais de uma centena de indicadores dos municípios brasileiros numa plataforma de consulta aberta. A ideia que eu trouxe dele foi a de **comparação como método**: um número de município sozinho não diz nada, e só ganha sentido ao lado do número dos outros. É de onde vem a decisão de classificar cada município por percentil contra a distribuição nacional do ano, em vez de usar limites fixos que eu escolheria na mão.
+
+O **[DataViva](http://www.dataviva.info/)**, criado pelo Escritório de Prioridades Estratégicas do Governo de Minas Gerais com pesquisadores do MIT Media Lab, abre os dados de atividades econômicas, ocupações e exportações de todos os municípios brasileiros, e na versão de 2023 passou a publicar indicadores de complexidade econômica. É o parente mais próximo deste projeto: ele também olha a **estrutura produtiva** do município, e não só o tamanho dela. A diferença é de escopo e de público — o DataViva é uma plataforma de exploração para quem já sabe o que procurar, enquanto o Radar entrega um diagnóstico escrito para quem não tem equipe de dados na prefeitura.
+
+Nenhum dos dois faz o que este projeto faz na ponta final: transformar a leitura dos indicadores em texto corrido, em português comum, com o prompt à vista para conferência.
+
 ## Fontes de dados
 
 - **PIB dos Municípios**, IBGE, tabela 5938 do SIDRA, pela API aberta (PIB e valor adicionado por setor, 2010 a 2023).
@@ -105,7 +143,7 @@ Na divulgação de dezembro de 2025, o IBGE publicou 2022 e 2023 sem a abertura 
 
 Os sites do IBGE respondem com erro 403 a pedidos de script simples e montam parte do conteúdo por JavaScript. Por isso a coleta das notícias usa o Selenium, que executa a página em um navegador real, sem burlar a proteção.
 
-Os detalhes de cada fonte, dos tratamentos e da validação estão no [Data Summary Report](data_acquisition/data_summary_report.md). Escopo, objetivos e stakeholders estão no [Project Charter](business_understanding/project_charter.md). O planejamento da IA generativa está no [Planejamento de LLM](business_understanding/planejamento_llm.md).
+Os detalhes de cada fonte, dos tratamentos e da validação estão no [Data Summary Report](data_acquisition/data_summary_report.md). Escopo, objetivos e stakeholders estão no [Project Charter](business_understanding/project_charter.md). O planejamento da IA generativa está no [Planejamento de LLM](business_understanding/planejamento_llm.md). A leitura do projeto pelas seis fases do **CRISP-DM**, apontando onde cada fase foi cumprida, está em [CRISP-DM](docs/crisp_dm.md).
 
 ## Organização do projeto (TDSP)
 
@@ -113,6 +151,9 @@ Os detalhes de cada fonte, dos tratamentos e da validação estão no [Data Summ
 radar_economico_municipal/
 ├── README.md
 ├── requirements.txt
+├── docs/
+│   ├── crisp_dm.md                     as seis fases do CRISP-DM e onde cada uma está
+│   └── imagens/                        capturas da aplicação em funcionamento
 ├── business_understanding/
 │   ├── project_charter.md
 │   └── planejamento_llm.md
@@ -224,4 +265,15 @@ A coleta das notícias abre uma janela do Chrome e leva cerca de dois minutos.
 
 Ruan Luiz Fernandes da Silva Lima — Ciência de Dados, Projeto de Bloco: Inteligência Artificial Aplicada.
 
-Este trabalho foi realizado com o auxílio da ferramenta de inteligência artificial generativa Claude Opus 5, da Anthropic.
+## Declaração de uso de inteligência artificial generativa
+
+Este projeto foi construído com o auxílio do **Claude Opus 5**, da Anthropic, usado como par de programação ao longo dos cinco TPs. O uso se concentrou na construção do aplicativo, que é o que o enunciado permite. Em concreto, a ferramenta foi usada para:
+
+- **escrever e revisar o código Python** do painel, da API, do agente de análise e dos scripts de coleta, sempre com o código sendo lido, colado e executado por mim na minha máquina;
+- **diagnosticar erros** a partir das saídas de terminal que eu enviava: o `ModuleNotFoundError` causado por um arquivo colado no lugar errado, o `TypeError` do `numpy.int64` que quebrava o `POST` antes de sair do painel, e a corrupção do ambiente virtual provocada pelo OneDrive;
+- **redigir os artefatos TDSP e a documentação** a partir dos números que os próprios scripts produziram;
+- **iterar o prompt do agente de diagnóstico**, nas oito versões registradas em `modeling/engenharia_de_prompt.md`.
+
+O que **não** foi feito com a ferramenta: nenhum dado foi inventado ou estimado por ela. Todos os números deste repositório vêm do IBGE e dos cálculos dos scripts, e foram conferidos contra as publicações oficiais, como está registrado em `data_acquisition/data_summary_report.md`.
+
+Os dois modelos de linguagem que rodam **dentro** da aplicação são outra coisa, e não têm relação com esta declaração: são o `recogna-nlp/ptt5-base-summ` e o `Qwen/Qwen2.5-1.5B-Instruct`, ambos baixados da HuggingFace e executados localmente, documentados em `modeling/escolha_do_modelo.md` e `modeling/engenharia_de_prompt.md`.

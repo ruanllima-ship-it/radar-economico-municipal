@@ -6,7 +6,7 @@
 # um relatorio no fim.
 #
 # A API precisa estar LIGADA em outro terminal antes de rodar isto:
-#   py -m uvicorn deployment.api:app --reload
+#   py -m uvicorn deployment.api:app
 
 import time
 import threading
@@ -78,7 +78,7 @@ inicial = conferir("GET /  (cartao de visita)", "/", 200)
 if inicial is None:
     print()
     print("A API nao respondeu. Ligue ela em outro terminal, a partir da raiz:")
-    print("   py -m uvicorn deployment.api:app --reload")
+    print("   py -m uvicorn deployment.api:app")
     raise SystemExit
 
 print()

@@ -13,7 +13,7 @@ st.write(
     "Para funcionar, a API precisa estar ligada em outro terminal."
 )
 
-st.code("py -m uvicorn deployment.api:app --reload", language="powershell")
+st.code("py -m uvicorn deployment.api:app", language="powershell")
 
 endereco = st.text_input("Endereço da API", st.session_state["endereco_api"])
 st.session_state["endereco_api"] = endereco

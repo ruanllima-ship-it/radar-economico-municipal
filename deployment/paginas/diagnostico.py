@@ -44,8 +44,21 @@ if "diagnosticos_gerados" not in st.session_state:
     st.session_state["diagnosticos_gerados"] = {}
 
 
-# conversa com a api. o tempo limite e grande de proposito: o primeiro
-# pedido carrega o modelo e depois escreve, e isso pode passar de um minuto.
+# Dois tempos limite diferentes, e nao um so para tudo.
+#
+# As consultas de estado e de analise respondem na hora, entao 30 segundos
+# ja e folga grande. A geracao do diagnostico e outra coisa: medindo nesta
+# maquina, um texto leva de 3,5 a 5 minutos. O limite antigo, de 300
+# segundos, era exatamente 5 minutos, ou seja, cortava no ponto em que a
+# geracao costuma terminar. E na primeira execucao o modelo ainda precisa
+# ser baixado da HuggingFace (3,09 GB), o que depende da internet.
+#
+# 30 minutos nao e uma estimativa de quanto demora: e um limite alto o
+# bastante para nunca cortar um trabalho que esta andando.
+tempo_limite_de_consulta = 30
+tempo_limite_de_geracao = 1800
+
+
 def perguntar(caminho, metodo="GET", corpo=None):
     # os tres except separados sao de proposito. no comeco eu tinha um
     # except Exception sozinho, que dizia "a API nao respondeu" para
@@ -54,11 +67,11 @@ def perguntar(caminho, metodo="GET", corpo=None):
     # tipo de falha diz o que ela e.
     try:
         if metodo == "GET":
-            resposta = requests.get(endereco + caminho, timeout=300)
+            resposta = requests.get(endereco + caminho, timeout=tempo_limite_de_consulta)
         else:
-            resposta = requests.post(endereco + caminho, json=corpo, timeout=300)
+            resposta = requests.post(endereco + caminho, json=corpo, timeout=tempo_limite_de_geracao)
     except requests.exceptions.Timeout:
-        return None, "demorou", "A API não respondeu dentro de 5 minutos."
+        return None, "demorou", "A API não respondeu dentro do tempo limite."
     except requests.exceptions.RequestException:
         return None, "sem_api", "Não consegui falar com a API."
     except Exception as erro:
@@ -358,7 +371,7 @@ if st.button("Escrever o diagnóstico com a IA", type="primary"):
     # pagina de pe mesmo se alguem mexer no comum.py depois.
     corpo = {"codigo": int(codigo_municipio), "ano": int(ano)}
 
-    with st.spinner("O modelo está escrevendo. Isso leva de 1 a 4 minutos, e na primeira vez ele ainda precisa carregar."):
+    with st.spinner("O modelo está escrevendo. Isso leva de 3,5 a 5 minutos nesta máquina. Na primeiríssima vez, o modelo ainda precisa ser baixado da HuggingFace (3,09 GB), e aí demora bem mais."):
         resultado, codigo_do_erro, detalhe = perguntar("/diagnostico", "POST", corpo)
 
     if resultado is None:
@@ -390,6 +403,6 @@ st.divider()
 st.caption(
     "Modelo: Qwen/Qwen2.5-1.5B-Instruct, de 1,54 bilhão de parâmetros, baixado da HuggingFace "
     "e executado localmente em bfloat16. Análise: deployment/agente.py. Prompt: "
-    "deployment/diagnostico_llm.py. O histórico das cinco versões do prompt está em "
+    "deployment/diagnostico_llm.py. O histórico das oito versões do prompt está em "
     "modeling/engenharia_de_prompt.md. Nenhum dado desta página sai da sua máquina."
 )
