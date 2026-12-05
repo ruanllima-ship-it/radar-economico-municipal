@@ -1,11 +1,19 @@
+import os
 import pandas as pd
+
+# os caminhos dos csv sao montados a partir de __file__, e nao da pasta de
+# onde o comando foi dado
+pasta_deste_arquivo = os.path.dirname(os.path.abspath(__file__))
+raiz_do_projeto = os.path.dirname(pasta_deste_arquivo)
+pasta_raw = os.path.join(raiz_do_projeto, "data_acquisition", "raw_data")
+pasta_tratada = os.path.join(raiz_do_projeto, "data_acquisition", "cleaned_data")
 
 # =========================================================
 # 1. lendo os dados brutos
 # =========================================================
 print("lendo os arquivos brutos...")
-pib_bruto = pd.read_csv("data_acquisition/raw_data/pib_municipios_2010_2023.csv")
-pop_bruta = pd.read_csv("data_acquisition/raw_data/populacao_municipios_2010_2024.csv")
+pib_bruto = pd.read_csv(os.path.join(pasta_raw, "pib_municipios_2010_2023.csv"))
+pop_bruta = pd.read_csv(os.path.join(pasta_raw, "populacao_municipios_2010_2024.csv"))
 
 # os valores vem como texto e os sem dado vem como "..." ou "-"
 pib_bruto["valor"] = pd.to_numeric(pib_bruto["valor"], errors="coerce")
@@ -207,10 +215,10 @@ colunas = [
 base = base[colunas]
 base = base.sort_values(["ano", "codigo"])
 base = base.round(4)
-base.to_csv("data_acquisition/cleaned_data/indicadores_municipios.csv", index=False)
+base.to_csv(os.path.join(pasta_tratada, "indicadores_municipios.csv"), index=False)
 
 resumo_brasil = resumo_brasil.round(4)
-resumo_brasil.to_csv("data_acquisition/cleaned_data/resumo_brasil.csv", index=False)
+resumo_brasil.to_csv(os.path.join(pasta_tratada, "resumo_brasil.csv"), index=False)
 
 
 # =========================================================

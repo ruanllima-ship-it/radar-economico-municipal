@@ -1,6 +1,13 @@
+import os
 import requests
 import pandas as pd
 import time
+
+# os caminhos de saida sao montados a partir de __file__, e nao da pasta de
+# onde o comando foi dado
+pasta_deste_arquivo = os.path.dirname(os.path.abspath(__file__))
+raiz_do_projeto = os.path.dirname(pasta_deste_arquivo)
+pasta_raw = os.path.join(raiz_do_projeto, "data_acquisition", "raw_data")
 
 
 # funcao que baixa um endereco da api, tentando ate 3 vezes
@@ -70,7 +77,8 @@ for ano in range(2010, 2025):
 
 # juntando tudo
 base = pd.concat(pedacos)
-base.to_csv("data_acquisition/raw_data/populacao_municipios_2010_2024.csv", index=False)
+caminho_de_saida = os.path.join(pasta_raw, "populacao_municipios_2010_2024.csv")
+base.to_csv(caminho_de_saida, index=False)
 
 print("")
 print("========== RESUMO ==========")
